@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eboard-cache-v24';
+const CACHE_NAME = 'eboard-cache-v25';
 const ASSETS = [
   '/',
   '/index.html',
@@ -36,11 +36,23 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.mode === 'navigate' || (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html'))) {
+    e.respondWith(
+      fetch(e.request)
+        .then(response => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+          return response;
+        })
+        .catch(() => caches.match(e.request).then(res => res || caches.match('/')))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((response) => {
       return response || fetch(e.request);
     }).catch(() => {
-      // Fallback for offline if not in cache
       return caches.match('/');
     })
   );
