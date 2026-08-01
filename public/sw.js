@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eboard-cache-v23';
+const CACHE_NAME = 'eboard-cache-v24';
 const ASSETS = [
   '/',
   '/index.html',
@@ -12,7 +12,6 @@ self.addEventListener('install', (e) => {
       return cache.addAll(ASSETS);
     })
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
