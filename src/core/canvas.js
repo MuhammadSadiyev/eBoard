@@ -512,21 +512,42 @@ export class BoardCanvas {
       this.needsRender = true;
     }, { passive: false });
 
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    
+    this.canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1 || this.isPanning || (this.isDrawing && this.currentTool === 'select')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     const pointerDown = (e) => {
       this.activePointers.set(e.pointerId, e);
       
       if (this.activePointers.size === 2) {
-        this.isPanning = true;
-        this.isDrawing = false;
-        this.isMarqueeSelecting = false;
-        this.currentElement = null; // Cancel any active drawing
-        
         const pts = Array.from(this.activePointers.values());
-        this.startX = (pts[0].clientX + pts[1].clientX) / 2;
-        this.startY = (pts[0].clientY + pts[1].clientY) / 2;
-        
         this.initialPinchDistance = Math.hypot(pts[0].clientX - pts[1].clientX, pts[0].clientY - pts[1].clientY);
-        this.initialZoom = this.camera.zoom;
+        
+        if (this.currentTool === 'select' && this.selectedElements.length > 0 && this.isDrawing) {
+          this.transformAction = 'pinch-scale';
+          this.isPanning = false;
+          // Center of the pinch will be the center of the bounding box
+          this.transformOrigin = { 
+            x: this.originalSelectionBox.x + this.originalSelectionBox.w / 2, 
+            y: this.originalSelectionBox.y + this.originalSelectionBox.h / 2 
+          };
+          this.originalElementsState = JSON.parse(JSON.stringify(this.selectedElements));
+        } else {
+          this.isPanning = true;
+          this.isDrawing = false;
+          this.isMarqueeSelecting = false;
+          this.currentElement = null; // Cancel any active drawing
+          
+          this.startX = (pts[0].clientX + pts[1].clientX) / 2;
+          this.startY = (pts[0].clientY + pts[1].clientY) / 2;
+          this.initialZoom = this.camera.zoom;
+        }
         return;
       }
       
@@ -644,6 +665,44 @@ export class BoardCanvas {
             } else {
               el.x = orig.x + dx;
               el.y = orig.y + dy;
+            }
+          }
+        } else if (this.transformAction === 'pinch-scale') {
+          const pts = Array.from(this.activePointers.values());
+          if (pts.length === 2 && this.initialPinchDistance > 0) {
+            const currentDistance = Math.hypot(pts[0].clientX - pts[1].clientX, pts[0].clientY - pts[1].clientY);
+            const scale = currentDistance / this.initialPinchDistance;
+            const ob = this.originalSelectionBox;
+            
+            const newW = ob.w * scale;
+            const newH = ob.h * scale;
+            const newX = this.transformOrigin.x - newW / 2;
+            const newY = this.transformOrigin.y - newH / 2;
+            
+            const scaleX = scale;
+            const scaleY = scale;
+            
+            for (let i = 0; i < this.selectedElements.length; i++) {
+              const el = this.selectedElements[i];
+              const orig = this.originalElementsState[i];
+              if (el.type === 'path' || el.type === 'eraser') {
+                for (let j = 0; j < el.points.length; j++) {
+                  el.points[j].x = newX + (orig.points[j].x - ob.x) * scaleX;
+                  el.points[j].y = newY + (orig.points[j].y - ob.y) * scaleY;
+                }
+                if (orig.size) el.size = orig.size * scaleX;
+              } else if (el.type === 'rect' || el.type === 'image') {
+                el.x = newX + (orig.x - ob.x) * scaleX;
+                el.y = newY + (orig.y - ob.y) * scaleY;
+                el.w = orig.w * scaleX;
+                el.h = orig.h * scaleY;
+                if (orig.size) el.size = orig.size * scaleX;
+              } else if (el.type === 'circle') {
+                el.x = newX + (orig.x - ob.x) * scaleX;
+                el.y = newY + (orig.y - ob.y) * scaleY;
+                el.r = orig.r * scaleX;
+                if (orig.size) el.size = orig.size * scaleX;
+              }
             }
           }
         } else if (this.transformAction.startsWith('scale')) {
