@@ -720,7 +720,15 @@ export class BoardCanvas {
       if (!this.currentElement) return;
 
       if (this.currentElement.type === 'path' || this.currentElement.type === 'eraser') {
-        this.currentElement.points.push(worldPos);
+        if (typeof e.getCoalescedEvents === 'function') {
+          const events = e.getCoalescedEvents();
+          for (let evt of events) {
+            const p = this.getCursorPosition(evt);
+            this.currentElement.points.push(this.getWorldCoords(p.x, p.y));
+          }
+        } else {
+          this.currentElement.points.push(worldPos);
+        }
       } else if (this.currentElement.type === 'rect') {
         this.currentElement.w = worldPos.x - this.startX;
         this.currentElement.h = worldPos.y - this.startY;
