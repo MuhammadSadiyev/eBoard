@@ -74,7 +74,7 @@ const btnCloseBoards = document.getElementById('btn-close-boards');
 const boardsList = document.getElementById('boards-list');
 const btnNewBoard = document.getElementById('btn-new-board');
 
-window.addEventListener('DOMContentLoaded', async () => {
+const bootApp = async () => {
   setTimeout(() => {
     document.getElementById('loader').style.opacity = '0';
     setTimeout(() => {
@@ -83,7 +83,13 @@ window.addEventListener('DOMContentLoaded', async () => {
       initApp();
     }, 500);
   }, 1000);
-});
+};
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}
 
 async function initApp() {
   board = new BoardCanvas('board-canvas');
