@@ -34,8 +34,11 @@ export class BoardCanvas {
     this.camera = { x: 0, y: 0, zoom: 1 };
     
     // Interaction State
-    this.isDrawing = false;
+    this.activePointers = new Map();
+    this.initialPinchDistance = 0;
+    this.initialZoom = 1;
     this.isPanning = false;
+    this.isDrawing = false;
     this.isSpacePressed = false;
     this.currentTool = 'pen'; // 'select', 'pen', 'eraser', 'rect', 'circle'
     
@@ -105,8 +108,19 @@ export class BoardCanvas {
         this.ctx.strokeStyle = el.color;
         
         this.ctx.moveTo(el.points[0].x, el.points[0].y);
-        for (let i = 1; i < el.points.length; i++) {
-          this.ctx.lineTo(el.points[i].x, el.points[i].y);
+        if (el.points.length < 3) {
+          for (let i = 1; i < el.points.length; i++) {
+            this.ctx.lineTo(el.points[i].x, el.points[i].y);
+          }
+        } else {
+          for (let i = 1; i < el.points.length - 1; i++) {
+            const p1 = el.points[i];
+            const p2 = el.points[i + 1];
+            const midPoint = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+            this.ctx.quadraticCurveTo(p1.x, p1.y, midPoint.x, midPoint.y);
+          }
+          const lastPoint = el.points[el.points.length - 1];
+          this.ctx.lineTo(lastPoint.x, lastPoint.y);
         }
         this.ctx.stroke();
       } 
@@ -305,6 +319,10 @@ export class BoardCanvas {
   }
 
   bindTools() {
+    this.btnSelect = document.getElementById('btn-select');
+    this.btnPen = document.getElementById('btn-pen');
+    this.btnEraser = document.getElementById('btn-eraser');
+    
     if(this.btnSelect) this.btnSelect.addEventListener('click', () => this.setTool('select', this.btnSelect));
     this.btnPen.addEventListener('click', () => this.setTool('pen', this.btnPen));
     this.btnEraser.addEventListener('click', () => this.setTool('eraser', this.btnEraser));
@@ -495,6 +513,23 @@ export class BoardCanvas {
     }, { passive: false });
 
     const pointerDown = (e) => {
+      this.activePointers.set(e.pointerId, e);
+      
+      if (this.activePointers.size === 2) {
+        this.isPanning = true;
+        this.isDrawing = false;
+        this.isMarqueeSelecting = false;
+        this.currentElement = null; // Cancel any active drawing
+        
+        const pts = Array.from(this.activePointers.values());
+        this.startX = (pts[0].clientX + pts[1].clientX) / 2;
+        this.startY = (pts[0].clientY + pts[1].clientY) / 2;
+        
+        this.initialPinchDistance = Math.hypot(pts[0].clientX - pts[1].clientX, pts[0].clientY - pts[1].clientY);
+        this.initialZoom = this.camera.zoom;
+        return;
+      }
+      
       const pos = this.getCursorPosition(e);
       const isMiddleClick = e.button === 1;
       

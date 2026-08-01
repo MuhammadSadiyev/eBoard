@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eboard-cache-v18';
+const CACHE_NAME = 'eboard-cache-v21';
 const ASSETS = [
   '/',
   '/index.html',
