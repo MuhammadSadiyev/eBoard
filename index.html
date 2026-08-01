@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="stylesheet" href="/src/styles/style.css" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>eBoard</title>
+    <!-- Minimalist Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Minimal Loader -->
+    <div id="loader" class="loader-container">
+      <div class="linear-progress">
+        <div class="linear-progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" style="display: none;">
+      <!-- Canvas -->
+      <canvas id="board-canvas"></canvas>
+
+      <!-- Minimalist Top Toolbar -->
+      <div class="toolbar top-toolbar">
+        <button id="btn-boards" class="tool-btn" title="Doskalar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        
+        <span class="divider"></span>
+
+        <button id="btn-select" class="tool-btn" title="Tanlash (Select)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path><path d="M13 13l6 6"></path></svg>
+        </button>
+        
+        <button id="btn-pen" class="tool-btn active" title="Qalam">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        </button>
+        <button id="btn-eraser" class="tool-btn" title="O'chirg'ich">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.77-.77-.77-2.03 0-2.83l9.17-9.17c.77-.77 2.03-.77 2.83 0l4.17 4.17c.77.77.77 2.03 0 2.83L11 20"></path><path d="M18 14l-4-4"></path></svg>
+        </button>
+        <div class="shape-picker-container" style="position: relative;">
+          <button id="btn-shape-trigger" class="tool-btn" title="Shakllar">
+            <svg id="current-shape-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+          </button>
+          
+          <div id="shape-popover" class="color-popover shape-popover" style="gap: 4px; padding: 4px;">
+            <button id="btn-rect" class="tool-btn" title="To'rtburchak">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+            </button>
+            <button id="btn-circle" class="tool-btn" title="Aylana">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
+            </button>
+          </div>
+        </div>
+        
+        <span class="divider"></span>
+        
+        <div class="color-picker-container" style="position: relative;">
+          <button id="btn-color-trigger" class="tool-btn" title="Rang">
+            <div id="current-color-indicator" style="width: 20px; height: 20px; border-radius: 50%; background: #1e1e1e; border: 2px solid #e2e8f0;"></div>
+          </button>
+          
+          <div id="color-popover" class="color-popover">
+            <div class="color-palette">
+              <div class="color-btn active" data-color="#1e1e1e" style="background: #1e1e1e;" title="Qora"></div>
+              <div class="color-btn" data-color="#ef4444" style="background: #ef4444;" title="Qizil"></div>
+              <div class="color-btn" data-color="#3b82f6" style="background: #3b82f6;" title="Ko'k"></div>
+              <div class="color-btn" data-color="#22c55e" style="background: #22c55e;" title="Yashil"></div>
+              <div class="color-btn" data-color="#eab308" style="background: #eab308;" title="Sariq"></div>
+              <div class="custom-color-wrapper">
+                <div class="color-btn custom-color-trigger" title="Boshqa rang" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);"></div>
+                <input type="color" id="color-picker" value="#1e1e1e">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <input type="range" id="size-picker" min="2" max="50" value="4" title="Qalinlik">
+        
+        <span class="divider"></span>
+        
+        <button id="btn-undo" class="tool-btn" title="Orqaga">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"></path></svg>
+        </button>
+        <button id="btn-clear" class="tool-btn" title="Doskani tozalash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+        </button>
+      </div>
+
+      <!-- Minimalist Bottom Toolbar -->
+      <div class="toolbar bottom-toolbar">
+        <label for="image-upload" class="tool-btn" title="Rasm qo'shish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <input type="file" id="image-upload" accept="image/*" style="display: none;" />
+        </label>
+        <button id="btn-record" class="tool-btn" title="Yozib olish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3" fill="currentColor"></circle></svg>
+        </button>
+        <button id="btn-export-pdf" class="tool-btn" title="PDF formatida yuklash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Boards Manager Modal -->
+    <div id="boards-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Mening doskalarim</h3>
+          <button id="btn-close-boards" class="btn-icon">&times;</button>
+        </div>
+        <div class="boards-list" id="boards-list">
+          <!-- Dynamically injected -->
+        </div>
+        <div class="modal-actions">
+          <button id="btn-new-board" class="btn-primary">Yangi doska</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Update PWA Toast -->
+    <div id="update-toast" class="modal" style="display: none; align-items: flex-end; padding-bottom: 24px; background: transparent; backdrop-filter: none;">
+      <div class="modal-content" style="padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; max-width: 400px; width: 90%; margin: 0 auto;">
+        <div style="flex-grow: 1;">
+          <h4 style="margin: 0 0 4px 0; color: #111;">Yangi versiya!</h4>
+          <p style="margin: 0; font-size: 0.85rem; color: #666;">Ilovaning yangi versiyasi tayyor.</p>
+        </div>
+        <button id="btn-update-app" class="btn-primary" style="width: auto; margin-left: 16px; padding: 8px 16px;">Yangilash</button>
+      </div>
+    </div>
+
+    <!-- Install PWA Alert Modal -->
+    <div id="install-alert" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h3>Dasturni o'rnatish</h3>
+        <p>Ilovani oflayn holatda ishlashi uchun kompyuteringizga o'rnatib oling.</p>
+        <div class="modal-actions-row">
+          <button id="btn-install-cancel" class="btn-secondary">Keyinroq</button>
+          <button id="btn-install-accept" class="btn-primary">O'rnatish</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

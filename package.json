@@ -1,0 +1,21 @@
+{
+  "name": "eboard",
+  "version": "1.0.0",
+  "description": "Infinite Canvas Whiteboard with Vector Engine",
+  "author": "Mukhammad",
+  "license": "MIT",
+  "keywords": ["whiteboard", "canvas", "vector", "drawing", "pwa"],
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.2.0"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1"
+  }
+}
